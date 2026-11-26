@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "212492645716",
+    "project_id": "cay-thuoc-nam-57b51",
+    "storage_bucket": "cay-thuoc-nam-57b51.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:212492645716:android:04f9a5ddd505a4e0ad84c1",
+        "android_client_info": {
+          "package_name": "com.example.cay_thuoc_nam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBek1IiLOK9yLc52_DEsEvp5oLyiYsrR10"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
