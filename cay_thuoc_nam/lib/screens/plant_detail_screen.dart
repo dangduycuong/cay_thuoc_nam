@@ -1,3 +1,4 @@
+import 'package:cay_thuoc_nam/screens/image_viewer_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -107,31 +108,82 @@ class PlantDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Ảnh minh họa cây thuốc
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: plant.imageUrl.isNotEmpty
-                      ? CachedNetworkImage(
+                // 1. Ảnh minh họa cây thuốc (hiển thị trọn vẹn tỉ lệ gốc + bấm để zoom)
+                if (plant.imageUrl.isNotEmpty)
+                  GestureDetector(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ImageViewerScreen(
                           imageUrl: plant.imageUrl,
-                          httpHeaders: const {
-                            'User-Agent':
-                                'CayThuocNamApp/1.0 (Flutter Mobile App)',
-                          },
-                          height: 230,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Container(
-                            height: 230,
-                            color: Colors.green.shade50,
-                            child: const Center(
-                              child: CircularProgressIndicator(),
+                          title: plant.name,
+                        ),
+                      ),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            width: double.infinity,
+                            constraints: const BoxConstraints(maxHeight: 350),
+                            color: Colors.white,
+                            child: CachedNetworkImage(
+                              imageUrl: plant.imageUrl,
+                              httpHeaders: const {
+                                'User-Agent':
+                                    'CayThuocNamApp/1.0 (Flutter Mobile App)',
+                              },
+                              width: double.infinity,
+                              fit: BoxFit.contain,
+                              placeholder: (context, url) => const SizedBox(
+                                height: 220,
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              ),
+                              errorWidget: (context, url, error) =>
+                                  _buildPlaceholder(),
                             ),
                           ),
-                          errorWidget: (context, url, error) =>
-                              _buildPlaceholder(),
-                        )
-                      : _buildPlaceholder(),
-                ),
+                        ),
+                        // Nút gợi ý phóng to góc dưới bên phải ảnh
+                        Container(
+                          margin: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.zoom_in,
+                                color: Colors.white,
+                                size: 16,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Phóng to',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  _buildPlaceholder(),
+
                 const SizedBox(height: 16),
 
                 // 2. Thẻ thông tin định danh thực vật
