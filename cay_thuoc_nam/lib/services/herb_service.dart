@@ -7,8 +7,23 @@ class HerbService {
     'culinary_herbs',
   );
 
-  Future<List<CulinaryHerb>> getAllHerbs() async {
-    final snapshot = await _herbsRef.orderBy('order').get();
+  Future<List<CulinaryHerb>> getAllHerbs({bool forceRefresh = false}) async {
+    final options = GetOptions(
+      source: forceRefresh ? Source.serverAndCache : Source.cache,
+    );
+
+    QuerySnapshot snapshot;
+    try {
+      snapshot = await _herbsRef.orderBy('order').get(options);
+      if (snapshot.docs.isEmpty) {
+        snapshot = await _herbsRef
+            .orderBy('order')
+            .get(const GetOptions(source: Source.serverAndCache));
+      }
+    } catch (_) {
+      snapshot = await _herbsRef.orderBy('order').get();
+    }
+
     return snapshot.docs.map((doc) => CulinaryHerb.fromFirestore(doc)).toList();
   }
 }

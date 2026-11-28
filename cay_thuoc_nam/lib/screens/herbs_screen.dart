@@ -25,13 +25,28 @@ class _HerbsScreenState extends State<HerbsScreen> {
     _loadHerbs();
   }
 
-  Future<void> _loadHerbs() async {
-    final items = await _service.getAllHerbs();
-    if (mounted) {
-      setState(() {
-        _allHerbs = items;
-        _isLoading = false;
-      });
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadHerbs({bool forceRefresh = false}) async {
+    try {
+      final items = await _service.getAllHerbs(forceRefresh: forceRefresh);
+      if (mounted) {
+        setState(() {
+          _allHerbs = items;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Lỗi tải dữ liệu rau thơm: $e')));
+      }
     }
   }
 
@@ -93,45 +108,50 @@ class _HerbsScreenState extends State<HerbsScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: filtered.length,
-              itemBuilder: (context, index) {
-                final item = filtered[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    leading: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: item.imageUrl.isNotEmpty
-                          ? CachedNetworkImage(
-                              imageUrl: item.imageUrl,
-                              width: 60,
-                              height: 60,
-                              fit: BoxFit.cover,
-                              errorWidget: (_, _, _) => _fallbackIcon(),
-                            )
-                          : _fallbackIcon(),
-                    ),
-                    title: Text(
-                      item.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      item.headline,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => HerbDetailScreen(herb: item),
+          : RefreshIndicator(
+              color: Colors.green,
+              onRefresh: () => _loadHerbs(forceRefresh: true),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(12),
+                itemCount: filtered.length,
+                itemBuilder: (context, index) {
+                  final item = filtered[index];
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: ListTile(
+                      leading: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: item.imageUrl.isNotEmpty
+                            ? CachedNetworkImage(
+                                imageUrl: item.imageUrl,
+                                width: 60,
+                                height: 60,
+                                fit: BoxFit.cover,
+                                errorWidget: (_, _, _) => _fallbackIcon(),
+                              )
+                            : _fallbackIcon(),
+                      ),
+                      title: Text(
+                        item.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        item.headline,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => HerbDetailScreen(herb: item),
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
     );
   }
